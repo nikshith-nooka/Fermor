@@ -1,36 +1,58 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Fermor — homepage
 
-## Getting Started
+A new homepage for [Fermor](https://fermor.in), built for the frontend assignment.
 
-First, run the development server:
+**Live:** _add Vercel URL_
+
+## Run it
 
 ```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
+npm install
+npm run dev     # http://localhost:3000
+npm test        # money maths (Node's built-in test runner)
+npm run build
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+Stack: Next.js (App Router), TypeScript, Tailwind CSS v4. No other runtime dependencies.
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+## The idea
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+Fermor's promise is "understand, act, grow". The current homepage explains that across ten feature sections. I wanted the page to *do* it instead.
 
-## Learn More
+- **The hero is the product.** A working Financial Health Score sits next to the headline. Four sliders and one choice, no signup, and you get a score plus one concrete next step, aimed at your weakest area. A finance homepage earns trust faster by being useful in thirty seconds than by describing features.
+- **Three chapters, one per verb.** *Understand* (a sample month and net worth), *Act* (calculators framed as the questions people actually ask), *Grow* (a SIP forecast you can play with, including a yearly step-up).
+- **Then trust, before the ask.** A dark band that says plainly why Fermor is free and what happens to your numbers, a short FAQ, then the app CTA.
 
-To learn more about Next.js, take a look at the following resources:
+Seven sections instead of ten. Anything that didn't serve a first-time visitor's "what is this and is it for me" was cut.
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+## Who it's for
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+Salaried people in India, roughly 22–35, managing their first SIPs, EMIs and tax-regime choices. That's why the copy uses EPF, PPF, CIBIL and old-vs-new regime rather than generic fintech language, and why every amount is formatted the Indian way (₹1,50,000, ₹23.2 L, ₹1.4 Cr).
 
-## Deploy on Vercel
+## Design decisions
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+- **Editorial, not dashboard.** Warm paper background, near-black ink, one deep green accent and a saffron for "needs attention". Newsreader (serif) for headlines, IBM Plex Sans for UI, tabular figures everywhere money appears.
+- **Deliberately avoided:** gradient blobs, glassmorphism, icon-in-a-circle feature grids, stock illustrations. The only visuals are real data: bars, a breakdown, a chart.
+- **Charts are hand-written SVG.** Two small charts didn't justify a charting library.
+- **Sample data is labelled as sample data.**
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+## Health Score logic
+
+`src/lib/money.ts`. Four pillars, 25 points each, using common rules of thumb (not advice):
+
+| Pillar | Full marks at |
+|---|---|
+| Saving | 20% of take-home invested |
+| Debt | EMIs ≤ 20% of take-home (zero at 50%) |
+| Safety net | 6 months of spending in reach |
+| Insurance | Health + term cover |
+
+The lowest-scoring pillar becomes "your next step" (ties go to saving, then debt, then safety net), with a rupee amount where one makes sense. Within half a point of full marks, no step is shown. EMIs plus investments are capped at take-home, and spending is floored at 10% of income so the safety-net maths stays honest.
+
+## Accessibility and responsiveness
+
+Native range inputs, radios and `<details>`, so keyboard and screen readers work out of the box. Visible focus rings, a skip link, live score announcement, `prefers-reduced-motion` respected. Checked at 375px, 768px and 1440px with no horizontal scroll.
+
+## Not built (on purpose)
+
+Auth, real account linking, individual calculator pages and real app-store links. Those are the product, not the homepage. Links that would lead there are placeholders.
