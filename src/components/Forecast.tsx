@@ -21,6 +21,7 @@ export function Forecast() {
 
   const series = sipSeries(monthly, years, rate, stepUp ? 10 : 0);
   const last = series[series.length - 1];
+  const span = `${years} ${years === 1 ? "year" : "years"}`;
   const x = (year: number) => (year / years) * W;
   const y = (v: number) => H - (v / last.value) * H * 0.92;
   const line = (key: "value" | "invested") =>
@@ -44,7 +45,7 @@ export function Forecast() {
           min={1}
           max={30}
           step={1}
-          format={(n) => `${n} ${n === 1 ? "year" : "years"}`}
+          format={() => span}
           onChange={setYears}
         />
         <fieldset>
@@ -95,7 +96,7 @@ export function Forecast() {
             </dd>
           </div>
           <div>
-            <dt className="text-xs text-muted">In {years} years</dt>
+            <dt className="text-xs text-muted">In {span}</dt>
             <dd className="num mt-1 font-serif text-2xl leading-none sm:text-3xl">{compactINR(last.value)}</dd>
           </div>
         </dl>
@@ -106,7 +107,7 @@ export function Forecast() {
             preserveAspectRatio="none"
             className="block h-48 w-full sm:h-60"
             role="img"
-            aria-label={`${formatINR(monthly)} a month for ${years} years at ${rate}% grows to ${formatINR(last.value)}, of which ${formatINR(last.invested)} is your own money.`}
+            aria-label={`${formatINR(monthly)} a month for ${span} at ${rate}% grows to ${formatINR(last.value)}, of which ${formatINR(last.invested)} is your own money.`}
           >
             {[0.25, 0.5, 0.75].map((t) => (
               <line
