@@ -21,7 +21,7 @@ Pages: `/`, `/about`, `/privacy` (one list in `src/lib/pages.ts`). Anything else
 
 Needs a Node.js version that runs TypeScript tests directly (CI uses 24, checked locally on 26). No environment variables, backend, database or AI.
 
-Stack: Next.js (App Router, `output: "export"`), TypeScript, Tailwind CSS v4. No other runtime dependencies. Hosting: a Cloudflare Worker with static assets only (`wrangler.jsonc`, headers in `public/_headers`).
+Stack: Next.js (App Router, `output: "export"`), TypeScript, Tailwind CSS v4. No other runtime dependencies. Hosting: a Cloudflare Worker with static assets (`wrangler.jsonc`; `cloudflare/worker.js` only gzips HTML; headers in `public/_headers`).
 
 ## Architecture
 

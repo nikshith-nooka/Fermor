@@ -1,8 +1,9 @@
-// Static site: Cloudflare serves out/ (the Next.js static export) directly, no Worker code.
+// Static site: out/ (the Next.js static export) behind a small Worker (cloudflare/worker.js) that gzips HTML.
 // Unknown paths get out/404.html with a real 404 status (not_found_handling).
 // Headers: public/_headers (copied into out/ by the build).
 {
   "name": "nikshith-fermor",
+  "main": "cloudflare/worker.js",
   "compatibility_date": "2026-12-01",
   "workers_dev": false,
   "preview_urls": false,
@@ -15,6 +16,8 @@
   ],
   "assets": {
     "directory": "./out",
+    "binding": "ASSETS",
+    "run_worker_first": true,
     "not_found_handling": "404-page",
     "html_handling": "auto-trailing-slash"
   }
