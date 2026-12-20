@@ -7,7 +7,12 @@
   "workers_dev": false,
   "preview_urls": false,
   "send_metrics": false,
-  "routes": [{ "pattern": "fermor.nikshith.cv", "custom_domain": true }],
+  // The zone's wildcard route *.nikshith.cv/* points at the portfolio Worker and wins over the custom domain,
+  // so this Worker also claims fermor.nikshith.cv/* with a more specific route.
+  "routes": [
+    { "pattern": "fermor.nikshith.cv", "custom_domain": true },
+    { "pattern": "fermor.nikshith.cv/*", "zone_name": "nikshith.cv" }
+  ],
   "assets": {
     "directory": "./out",
     "not_found_handling": "404-page",
