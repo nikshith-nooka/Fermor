@@ -1,0 +1,16 @@
+// Static site: Cloudflare serves out/ (the Next.js static export) directly, no Worker code.
+// Unknown paths get out/404.html with a real 404 status (not_found_handling).
+// Headers: public/_headers (copied into out/ by the build).
+{
+  "name": "nikshith-fermor",
+  "compatibility_date": "2026-12-01",
+  "workers_dev": false,
+  "preview_urls": false,
+  "send_metrics": false,
+  "routes": [{ "pattern": "fermor.nikshith.cv", "custom_domain": true }],
+  "assets": {
+    "directory": "./out",
+    "not_found_handling": "404-page",
+    "html_handling": "auto-trailing-slash"
+  }
+}

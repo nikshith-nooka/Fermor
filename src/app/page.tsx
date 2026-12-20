@@ -1,7 +1,9 @@
 import { Forecast } from "@/components/Forecast";
 import { HealthCheck } from "@/components/HealthCheck";
-import { Nav } from "@/components/Nav";
 import { formatINR } from "@/lib/money";
+import { metaFor } from "@/lib/pages";
+
+export const metadata = metaFor("/");
 
 // Sample month: ₹85,000 take-home. Adds up on purpose.
 const month = [
@@ -84,14 +86,6 @@ function Sample() {
 export default function Home() {
   return (
     <>
-      <a
-        href="#main"
-        className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-50 focus:rounded focus:bg-ink focus:px-3 focus:py-2 focus:text-paper"
-      >
-        Skip to content
-      </a>
-      <Nav />
-
       <main id="main">
         {/* Hero: the product, working, before any pitch. */}
         <section id="top" className="mx-auto max-w-6xl px-5 pb-20 pt-10 sm:px-8 sm:pt-16 lg:pb-28">
@@ -107,10 +101,10 @@ export default function Home() {
               </p>
               <div className="mt-8 flex flex-wrap items-center gap-x-6 gap-y-4">
                 <a
-                  href="#app"
+                  href="#health-check"
                   className="rounded-full bg-ink px-5 py-3 text-[15px] font-medium text-paper transition-colors hover:bg-accent"
                 >
-                  Get the app
+                  Try the score
                 </a>
                 <a href="#tools" className="group text-[15px] font-medium">
                   Browse calculators{" "}
@@ -208,30 +202,21 @@ export default function Home() {
                 </h2>
               </div>
               <p className="max-w-md text-lg leading-relaxed text-muted lg:col-span-6 lg:col-start-7 lg:self-end">
-                Ask the question you actually have. Get a number you can act on, with the working shown. Free, and
-                no spreadsheet required.
+                Ask the question you actually have. Get a number you can act on, with the working shown. Below are
+                worked examples; in this concept only the Health Score and the forecast calculate live.
               </p>
             </div>
 
             <ul className="mt-12 border-t border-ink">
               {tools.map((t) => (
                 <li key={t.name} className="border-b border-line">
-                  <a
-                    href="#tools"
-                    className="group grid gap-1 py-5 transition-colors hover:bg-surface sm:-mx-4 sm:grid-cols-[11rem_1fr_auto] sm:items-baseline sm:gap-6 sm:px-4"
+                  <div
+                    className="grid gap-1 py-5 sm:-mx-4 sm:grid-cols-[11rem_1fr_auto] sm:items-baseline sm:gap-6 sm:px-4"
                   >
                     <span className="text-sm font-medium">{t.name}</span>
                     <span className="font-serif text-xl leading-snug sm:text-2xl">{t.q}</span>
-                    <span className="num flex items-center gap-3 text-sm text-muted">
-                      {t.a}
-                      <span
-                        aria-hidden
-                        className="hidden text-ink transition-transform group-hover:translate-x-1 sm:inline"
-                      >
-                        →
-                      </span>
-                    </span>
-                  </a>
+                    <span className="num text-sm text-muted">{t.a}</span>
+                  </div>
                 </li>
               ))}
             </ul>
@@ -306,66 +291,26 @@ export default function Home() {
                   Your score, every month.
                 </h2>
                 <p className="mt-5 max-w-lg text-lg leading-relaxed text-paper/80">
-                  The Fermor app keeps your spending, net worth and Health Score in one place, and tells you when
+                  In the real product, the Fermor app keeps your spending, net worth and Health Score in one place, and tells you when
                   something needs attention.
                 </p>
               </div>
-              <div className="flex flex-wrap gap-3 lg:col-span-5 lg:justify-end">
-                {[
-                  { pre: "Download on the", name: "App Store" },
-                  { pre: "Get it on", name: "Google Play" },
-                ].map((s) => (
-                  <a
-                    key={s.name}
-                    href="#app"
-                    className="rounded-xl border border-paper/30 px-5 py-2.5 leading-tight transition-colors hover:bg-paper hover:text-accent"
-                  >
-                    <span className="block text-[11px] opacity-80">{s.pre}</span>
-                    <span className="block text-lg font-medium">{s.name}</span>
-                  </a>
-                ))}
+              <div className="lg:col-span-5 lg:text-right">
+                <p className="text-lg leading-relaxed">
+                  Demo: there is no app or sign-up here, and nothing you enter is sent or stored.
+                </p>
+                <a
+                  href="https://fermor.in"
+                  className="mt-4 inline-block rounded-xl border border-paper/40 px-5 py-2.5 font-medium transition-colors hover:bg-paper hover:text-accent"
+                >
+                  See the real Fermor at fermor.in
+                </a>
               </div>
             </div>
           </div>
         </section>
       </main>
 
-      <footer className="border-t border-line">
-        <div className="mx-auto max-w-6xl px-5 py-14 sm:px-8">
-          <div className="grid gap-10 md:grid-cols-12">
-            <div className="md:col-span-5">
-              <p className="font-serif text-2xl font-semibold">Fermor</p>
-              <p className="mt-3 max-w-xs text-sm leading-relaxed text-muted">
-                Making money simpler to understand, act on and grow.
-              </p>
-            </div>
-            {[
-              { title: "Tools", links: ["Health Score", "SIP calculator", "EMI calculator", "Income tax"] },
-              { title: "Company", links: ["About", "Articles", "Contact"] },
-              { title: "Legal", links: ["Privacy", "Terms", "Disclosures"] },
-            ].map((col) => (
-              <nav key={col.title} aria-label={col.title} className="md:col-span-2">
-                <p className="text-sm font-medium">{col.title}</p>
-                <ul className="mt-4 space-y-2.5 text-sm text-muted">
-                  {col.links.map((l) => (
-                    <li key={l}>
-                      <a href="#top" className="transition-colors hover:text-ink">
-                        {l}
-                      </a>
-                    </li>
-                  ))}
-                </ul>
-              </nav>
-            ))}
-          </div>
-          <p className="mt-14 max-w-3xl text-xs leading-relaxed text-muted">
-            Fermor provides tools and information for education. Nothing here is investment, tax or legal advice.
-            Mutual fund investments are subject to market risks; read all scheme-related documents carefully. Figures
-            marked as samples are illustrative.
-          </p>
-          <p className="mt-6 text-xs text-muted">© 2026 Fermor. Made in India.</p>
-        </div>
-      </footer>
     </>
   );
 }

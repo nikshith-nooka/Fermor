@@ -1,23 +1,27 @@
 # Fermor — homepage
 
-A new homepage for [Fermor](https://fermor.in), built for the frontend assignment.
+A new homepage for [Fermor](https://fermor.in), built for the frontend assignment. **Assignment project, not affiliated with Fermor.**
 
-**Live:** no deployment is recorded in this repository.
+**Live:** https://fermor.nikshith.cv (Cloudflare Workers static assets). Audit and evidence: [docs/AUDIT.md](docs/AUDIT.md).
 
 ## Run it
 
 ```bash
 npm ci
 npm run dev     # http://localhost:3000
-npm test        # money maths (Node's built-in test runner)
 npm run lint
-npm run build   # needs internet the first time, to fetch the Google fonts
-npm start       # serve the production build
+npm run build   # static export to out/ (needs internet the first time, to fetch the Google fonts)
+npm test        # after build: money maths, colour contrast, routes = sitemap = built pages = 404 handling
+npm run e2e     # Playwright (desktop + Pixel 7) against `wrangler dev` serving out/
+npm run deploy  # build + wrangler deploy, stamped "commit <sha>"
+npm run check:live  # status codes, titles and sitemap on https://fermor.nikshith.cv
 ```
 
-Needs a Node.js version that runs TypeScript tests directly (checked on 26). No environment variables, backend, database or AI.
+Pages: `/`, `/about`, `/privacy` (one list in `src/lib/pages.ts`). Anything else, including `/admin`, `/login`, `/api/*` and missing files, gets the not-found page with status 404.
 
-Stack: Next.js (App Router), TypeScript, Tailwind CSS v4. No other runtime dependencies.
+Needs a Node.js version that runs TypeScript tests directly (CI uses 24, checked locally on 26). No environment variables, backend, database or AI.
+
+Stack: Next.js (App Router, `output: "export"`), TypeScript, Tailwind CSS v4. No other runtime dependencies. Hosting: a Cloudflare Worker with static assets only (`wrangler.jsonc`, headers in `public/_headers`).
 
 ## Architecture
 
@@ -28,9 +32,10 @@ The page is static. The two interactive parts run in the browser, and their inpu
 ![Sequence: a slider change updates the HealthCheck state, money.ts returns a score and next step, and the page shows and announces it](docs/health-score.svg)
 
 ```
-src/app/          page, layout, styles, icon
-src/components/   HealthCheck, Forecast, Slider, Nav
-src/lib/money.ts  score, SIP and rupee formatting (tests in money.test.ts)
+src/app/          pages (/, /about, /privacy, not-found), layout, sitemap, robots, styles, icon
+src/components/   HealthCheck, Forecast, Slider, Nav, Footer, Prose
+src/lib/          money.ts (score, SIP, rupees), pages.ts (the page list), tests
+e2e/              Playwright tests
 docs/             diagrams
 ```
 
@@ -74,9 +79,9 @@ Native range inputs, radios and `<details>`, so keyboard and screen readers work
 
 ## Not built (on purpose)
 
-Auth, real account linking, individual calculator pages and real app-store links. Those are the product, not the homepage. Links that would lead there are placeholders.
+Auth, real account linking, individual calculator pages and an app. Those are the product, not the homepage. The page says so ("Demo: there is no app or sign-up here") instead of showing store buttons that go nowhere.
 
 ## Limitations
 
-- Only the Health Score and the SIP forecast calculate anything. The rows in the calculator list, the store buttons and the footer links don't lead to a page.
-- The unit tests cover `money.ts` only.
+- Only the Health Score and the SIP forecast calculate anything. The calculator list shows fixed worked examples and is not clickable.
+- Colours and fonts are this concept's own (Newsreader + IBM Plex Sans, deep green on warm paper), not fermor.in's (Inter + Poppins, mint/deep green).

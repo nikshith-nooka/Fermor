@@ -4,10 +4,13 @@
   "private": true,
   "scripts": {
     "dev": "next dev",
-    "build": "next build",
-    "start": "next start",
+    "build": "next build && rm -rf out/_not-found*",
     "lint": "eslint",
-    "test": "node --test src/lib/*.test.ts"
+    "test": "node --test src/lib/*.test.ts",
+    "preview": "wrangler dev --port 8788",
+    "e2e": "playwright test",
+    "check:live": "LIVE_URL=https://fermor.nikshith.cv node --test src/lib/routes.test.ts",
+    "deploy": "npm run build && wrangler deploy --message \"commit $(git rev-parse --short HEAD)$(git diff --quiet HEAD || echo ' + uncommitted changes')\""
   },
   "dependencies": {
     "next": "16.4.6",
@@ -15,13 +18,15 @@
     "react-dom": "19.3.0"
   },
   "devDependencies": {
+    "@playwright/test": "1.66.0",
     "@tailwindcss/turbopack": "^4",
-    "@types/node": "^20",
+    "@types/node": "^24.19.5",
     "@types/react": "^19",
     "@types/react-dom": "^19",
     "eslint": "^9",
     "eslint-config-next": "16.4.6",
     "tailwindcss": "^4",
-    "typescript": "^5"
+    "typescript": "^5",
+    "wrangler": "^4.176.0"
   }
 }
