@@ -29,6 +29,8 @@ const newsreader = localFont({
 
 export const metadata: Metadata = {
   metadataBase: new URL(SITE),
+  // Assignment project: keep it out of search results so it is never mistaken for Fermor's own site.
+  robots: { index: false },
   openGraph: {
     title: "Fermor — Know where your money stands",
     description: "A Financial Health Score in thirty seconds. Runs in your browser, no login. An assignment project.",

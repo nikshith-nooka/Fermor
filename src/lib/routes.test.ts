@@ -30,6 +30,13 @@ test("the built site has one HTML file per page plus 404.html, each with its own
   assert.match(titleOf(read("out/404.html"))!, /Page not found/);
 });
 
+test("every page carries <meta name=\"robots\" content=\"noindex\">", () => {
+  for (const p of paths) {
+    const f = p === "/" ? "out/index.html" : `out${p}.html`;
+    assert.match(read(f), /<meta name="robots" content="noindex"\/>/, f);
+  }
+});
+
 test("sitemap lists exactly the pages; robots points at it", () => {
   assert.deepEqual(locs(read("out/sitemap.xml")), paths);
   assert.match(read("out/robots.txt"), new RegExp(`Sitemap: ${SITE}/sitemap.xml`));
