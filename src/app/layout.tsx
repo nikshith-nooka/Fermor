@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
-import { IBM_Plex_Sans, Newsreader } from "next/font/google";
+import { IBM_Plex_Sans } from "next/font/google";
+import localFont from "next/font/local";
 import { Footer } from "@/components/Footer";
 import { Nav } from "@/components/Nav";
 import { SITE } from "@/lib/pages";
@@ -9,12 +10,21 @@ const plex = IBM_Plex_Sans({
   variable: "--font-plex",
   subsets: ["latin"],
   weight: ["400", "500", "600"],
+  // Body text swaps in when ready; only the serif headline font is preloaded (it is the LCP element).
+  preload: false,
 });
 
-const newsreader = Newsreader({
+// Newsreader (SIL OFL 1.1, src/fonts/OFL.txt), cut down for speed: only the characters this site uses
+// (Google Fonts `text=` subset), normal limited to weights 400-600 and italic fixed at 400 with fontTools'
+// instancer. ~38 KB instead of ~185 KB. Add characters to the subset if new copy needs them.
+const newsreader = localFont({
   variable: "--font-newsreader",
-  subsets: ["latin"],
-  style: ["normal", "italic"],
+  src: [
+    { path: "../fonts/newsreader-normal.woff2", weight: "400 600", style: "normal" },
+    { path: "../fonts/newsreader-italic.woff2", weight: "400", style: "italic" },
+  ],
+  fallback: ["Georgia", "serif"],
+  adjustFontFallback: "Times New Roman",
 });
 
 export const metadata: Metadata = {
