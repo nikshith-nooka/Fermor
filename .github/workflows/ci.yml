@@ -26,10 +26,10 @@ jobs:
       - name: Dependency audit
         run: npm audit --audit-level=high
       - run: npm run lint
-      - name: Type check
-        run: npx tsc --noEmit
       - name: Build (static export to out/)
         run: npm run build
+      - name: Type check (after build, which generates Next's route types)
+        run: npx tsc --noEmit
       - name: Unit tests (money maths, contrast, routes = sitemap = built pages = 404 handling)
         run: npm test
       - name: Playwright version
