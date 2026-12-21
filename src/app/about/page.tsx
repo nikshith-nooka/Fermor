@@ -1,3 +1,4 @@
+import { HelpBox } from "@/components/HelpBox";
 import { Prose } from "@/components/Prose";
 import { metaFor } from "@/lib/pages";
 
@@ -30,6 +31,7 @@ export default function About() {
         The score uses common rules of thumb (save 20% of take-home, keep EMIs under 20%, hold six months of spending,
         have health and term cover). It is not financial advice.
       </p>
+      <HelpBox />
     </Prose>
   );
 }
