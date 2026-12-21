@@ -2,6 +2,7 @@ import AxeBuilder from "@axe-core/playwright";
 import { expect, test } from "@playwright/test";
 import { PAGES } from "../src/lib/pages";
 import { REPORT_URL } from "../src/lib/help";
+import { hydrated } from "./hydrated";
 
 const ROUTES = [...PAGES.map((p) => p.path), "/no-such-page"];
 
@@ -46,6 +47,7 @@ test("offline after loading: the score, the forecast and the help box still work
   await expect(page.locator(".answer")).toContainText("without a connection");
   await context.setOffline(false);
   await page.goto("/");
+  await hydrated(page);
   await context.setOffline(true);
   await page.getByLabel("SIPs and savings each month").fill("0");
   await expect(page.locator("#health-check")).toContainText("0% of take-home");
