@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 300" role="img" aria-labelledby="t d">
+  <title id="t">Fermor homepage concept</title>
+  <desc id="d">Know where your money stands. A Financial Health Score and SIP forecast that run in the browser. Assignment project, not affiliated with Fermor.</desc>
+  <rect width="1200" height="300" fill="#f5f2ea"/>
+  <rect x="64" y="72" width="64" height="64" rx="14" fill="#1d5a45"/>
+  <path d="M86 90h22v6.4h-14.4v7.2h12.4V110h-12.4v12H86z" fill="#f5f2ea"/>
+  <text x="152" y="122" font-family="Georgia, 'Times New Roman', serif" font-size="56" font-weight="600" fill="#15191a">Fermor</text>
+  <text x="64" y="196" font-family="Georgia, 'Times New Roman', serif" font-size="34" fill="#15191a">Know where your money stands. <tspan fill="#1d5a45" font-style="italic">Then make the next move.</tspan></text>
+  <text x="64" y="244" font-family="'Helvetica Neue', Arial, sans-serif" font-size="20" fill="#5b625f">Homepage concept · assignment project, not affiliated with Fermor</text>
+  <g transform="translate(930 60)">
+    <rect width="206" height="180" rx="16" fill="#fffdf7" stroke="#e0d9ca"/>
+    <text x="20" y="38" font-family="'Helvetica Neue', Arial, sans-serif" font-size="14" fill="#5b625f">Your score</text>
+    <text x="20" y="100" font-family="Georgia, serif" font-size="64" fill="#15191a">60</text>
+    <text x="102" y="100" font-family="'Helvetica Neue', Arial, sans-serif" font-size="16" fill="#5b625f">/ 100</text>
+    <rect x="20" y="124" width="66" height="6" rx="3" fill="#e0d9ca"/><rect x="90" y="124" width="32" height="6" rx="3" fill="#e0d9ca"/>
+    <rect x="126" y="124" width="32" height="6" rx="3" fill="#15191a"/><rect x="162" y="124" width="24" height="6" rx="3" fill="#e0d9ca"/>
+    <text x="20" y="160" font-family="Georgia, serif" font-style="italic" font-size="18" fill="#1d5a45">Steady</text>
+  </g>
+</svg>
