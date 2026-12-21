@@ -1,7 +1,9 @@
 "use client";
 
-import { useState } from "react";
+import { useState, useSyncExternalStore } from "react";
 import { answer, MAX_QUESTION, REPORT_URL } from "@/lib/help";
+
+const noop = () => () => {};
 
 type Reply = { kind: "empty" } | { kind: "none" } | { kind: "answer"; text: string };
 
@@ -9,6 +11,8 @@ type Reply = { kind: "empty" } | { kind: "none" } | { kind: "answer"; text: stri
 export function HelpBox() {
   const [q, setQ] = useState("");
   const [reply, setReply] = useState<Reply | null>(null);
+  // The static HTML has no working submit until React runs; a native submit is blocked by the CSP (form-action 'none').
+  const ready = useSyncExternalStore(noop, () => true, () => false);
 
   function ask(e: React.FormEvent) {
     e.preventDefault();
@@ -36,7 +40,10 @@ export function HelpBox() {
           placeholder="e.g. Is my data stored?"
           className="min-w-0 flex-1 rounded-lg border border-line bg-paper px-3 py-2 text-ink placeholder:text-muted"
         />
-        <button type="submit" className="rounded-lg bg-ink px-4 py-2 font-medium text-paper hover:bg-accent">
+        <button
+          type="submit"
+          disabled={!ready}
+          className="rounded-lg bg-ink disabled:opacity-60 px-4 py-2 font-medium text-paper hover:bg-accent">
           Ask
         </button>
       </form>
