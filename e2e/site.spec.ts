@@ -1,5 +1,6 @@
 import { expect, test } from "@playwright/test";
 import { NOT_PAGES, PAGES } from "../src/lib/pages";
+import { hydrated } from "./hydrated";
 
 const FOOTER = "Assignment project, not affiliated with Fermor";
 
@@ -36,6 +37,7 @@ test("no fake sign-up, store or submit buttons", async ({ page }) => {
 
 test("the Health Score responds to the sliders", async ({ page }) => {
   await page.goto("/");
+  await hydrated(page);
   const invest = page.getByLabel("SIPs and savings each month");
   await invest.fill("0");
   await expect(page.getByText("Your next step")).toBeVisible();
