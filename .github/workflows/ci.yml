@@ -15,7 +15,7 @@ concurrency:
 jobs:
   check:
     runs-on: ubuntu-latest
-    timeout-minutes: 20
+    timeout-minutes: 25
     steps:
       - uses: actions/checkout@v7
       - uses: actions/setup-node@v7
@@ -26,12 +26,12 @@ jobs:
       - name: Dependency audit
         run: npm audit --audit-level=high
       - run: npm run lint
-      - name: Build (static export to out/)
+      - name: Build (static export to out/, CSP hashes)
         run: npm run build
       - name: Type check (after build, which generates Next's route types)
         run: npx tsc --noEmit
-      - name: Unit tests (money maths, contrast, routes = sitemap = built pages = 404 handling)
-        run: npm test
+      - name: Unit tests with coverage (money maths, help box, contrast, routes, CSP)
+        run: npm run test:ci
       - name: Playwright version
         id: playwright
         run: echo "version=$(npx playwright --version | awk '{print $2}')" >> "$GITHUB_OUTPUT"
@@ -47,8 +47,17 @@ jobs:
       - name: Install Chromium's system libraries
         if: steps.browsers.outputs.cache-hit == 'true'
         run: npx playwright install-deps chromium
-      - name: End-to-end tests (desktop and Pixel 7, served by wrangler dev)
+      - name: End-to-end, axe and visual tests (Chromium, 9 device profiles, retries off)
         run: npx playwright test
+      - name: Upload JUnit results and new visual baselines
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: results-chromium
+          path: |
+            results/
+            e2e/__screenshots__/
+          if-no-files-found: ignore
       - name: Keep the report when a test fails
         if: failure()
         uses: actions/upload-artifact@v7
@@ -58,4 +67,29 @@ jobs:
             playwright-report/
             test-results/
           retention-days: 7
+          if-no-files-found: ignore
+
+  firefox-webkit:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      - run: npm run build
+      - name: Install Firefox and WebKit
+        run: npx playwright install --with-deps firefox webkit
+      - name: End-to-end and axe tests (Firefox 3 desktop sizes, WebKit 9 profiles, retries off)
+        run: npx playwright test
+        env:
+          E2E_BROWSERS: firefox,webkit
+      - name: Upload JUnit results
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: results-firefox-webkit
+          path: results/
           if-no-files-found: ignore

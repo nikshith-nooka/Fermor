@@ -7,6 +7,7 @@
     "build": "next build && rm -rf out/_not-found* && node scripts/csp-hashes.mjs",
     "lint": "eslint",
     "test": "node --test src/lib/*.test.ts",
+    "test:ci": "mkdir -p results && node --test --experimental-test-coverage --test-coverage-include='src/lib/**' --test-coverage-exclude='src/lib/*.test.ts' --test-reporter=spec --test-reporter-destination=stdout --test-reporter=junit --test-reporter-destination=results/unit-junit.xml src/lib/*.test.ts",
     "preview": "wrangler dev --port 8788",
     "e2e": "playwright test",
     "check:live": "LIVE_URL=https://fermor.nikshith.cv node --test src/lib/routes.test.ts",
@@ -18,6 +19,7 @@
     "react-dom": "19.3.0"
   },
   "devDependencies": {
+    "@axe-core/playwright": "^4.14.1",
     "@playwright/test": "1.66.0",
     "@tailwindcss/turbopack": "^4",
     "@types/node": "^24.19.5",

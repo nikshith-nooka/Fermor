@@ -42,9 +42,10 @@ test("the Health Score responds to the sliders", async ({ page }) => {
   await expect(page.locator("#health-check")).toContainText("0% of take-home");
 });
 
-test("menu links change the address", async ({ page, isMobile }) => {
+test("menu links change the address", async ({ page }) => {
   await page.goto("/privacy");
-  if (isMobile) await page.getByRole("button", { name: "Menu" }).click();
+  const menu = page.getByRole("button", { name: "Menu" });
+  if (await menu.isVisible()) await menu.click();
   await page.getByRole("link", { name: /^Try the score$/ }).first().click();
   await expect(page).toHaveURL(/\/#health-check$/);
   await page.getByRole("navigation", { name: "This project" }).getByRole("link", { name: "About" }).click();

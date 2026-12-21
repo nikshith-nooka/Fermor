@@ -43,4 +43,5 @@ next-env.d.ts
 # playwright, wrangler
 /test-results/
 /playwright-report/
+/results/
 /.wrangler/
