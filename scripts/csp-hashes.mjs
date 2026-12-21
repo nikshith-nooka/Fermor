@@ -1,18 +1,20 @@
-// After `next build`: replace script-src 'unsafe-inline' in out/_headers with the sha256 of every inline <script> in out/*.html.
-// Next's static export inlines its bootstrap scripts; hashing them lets the CSP refuse any other inline script.
+// After `next build`: write the sha256 of each page's inline <script>s to cloudflare/csp-hashes.json.
+// Next's static export inlines its bootstrap scripts. The Worker adds a page's hashes to script-src on its HTML,
+// so the CSP never needs 'unsafe-inline'. (Not in _headers: Cloudflare caps a line there at 2,000 characters.)
 import { createHash } from "node:crypto";
-import { readdirSync, readFileSync, writeFileSync } from "node:fs";
+import { readFileSync, writeFileSync } from "node:fs";
 
-const out = new URL("../out/", import.meta.url);
-const hashes = new Set();
-for (const f of readdirSync(out).filter((f) => f.endsWith(".html"))) {
-  const html = readFileSync(new URL(f, out), "utf8");
+const FILES = { "/": "index.html", "/about": "about.html", "/privacy": "privacy.html", 404: "404.html" };
+
+export function hashes(html) {
+  const set = new Set();
   for (const [, body] of html.matchAll(/<script(?![^>]*\ssrc=)[^>]*>([\s\S]*?)<\/script>/g))
-    hashes.add(`'sha256-${createHash("sha256").update(body).digest("base64")}'`);
+    set.add(`'sha256-${createHash("sha256").update(body).digest("base64")}'`);
+  return [...set].sort().join(" ");
 }
-const file = new URL("_headers", out);
-const before = readFileSync(file, "utf8");
-const after = before.replace("script-src 'self' 'unsafe-inline'", `script-src 'self' ${[...hashes].sort().join(" ")}`);
-if (after === before) throw new Error("out/_headers: script-src 'self' 'unsafe-inline' not found");
-writeFileSync(file, after);
-console.log(`CSP: ${hashes.size} inline script hashes written to out/_headers`);
+
+const map = Object.fromEntries(
+  Object.entries(FILES).map(([key, f]) => [key, hashes(readFileSync(new URL(`../out/${f}`, import.meta.url), "utf8"))]),
+);
+writeFileSync(new URL("../cloudflare/csp-hashes.json", import.meta.url), JSON.stringify(map, null, 1) + "\n");
+console.log(`CSP: inline script hashes for ${Object.keys(map).length} pages written to cloudflare/csp-hashes.json`);

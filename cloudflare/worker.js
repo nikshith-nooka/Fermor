@@ -2,19 +2,27 @@
 // Why a Worker at all: pages carry `Cache-Control: no-transform` so Cloudflare does not inject its Web Analytics
 // script (the zone has it on; the CSP would block it and log a console error). no-transform also stops Cloudflare
 // compressing the HTML, so the Worker gzips HTML itself.
-export default {
+// It also allows each page's inline scripts by hash (cloudflare/csp-hashes.json, written by `npm run build`).
+import HASHES from "./csp-hashes.json";
+
+const worker = {
   async fetch(request, env) {
     const res = await env.ASSETS.fetch(request);
     const html = (res.headers.get("Content-Type") || "").startsWith("text/html");
-    if (!html || !res.body || !/\bgzip\b/.test(request.headers.get("Accept-Encoding") || "")) return res;
+    // A 304 (reload) carries headers that replace the cached page's, so it needs the hashes too.
+    if (!html && res.status !== 304) return res;
     const headers = new Headers(res.headers);
-    headers.set("Content-Encoding", "gzip");
-    headers.delete("Content-Length");
-    headers.append("Vary", "Accept-Encoding");
-    return new Response(res.body.pipeThrough(new CompressionStream("gzip")), {
-      status: res.status,
-      headers,
-      encodeBody: "manual",
-    });
+    const page = res.status === 404 ? "404" : new URL(request.url).pathname;
+    const csp = headers.get("Content-Security-Policy") || "";
+    headers.set("Content-Security-Policy", csp.replace("script-src 'self'", `script-src 'self' ${HASHES[page] ?? HASHES["404"]}`));
+    let body = res.body;
+    if (html && body && /\bgzip\b/.test(request.headers.get("Accept-Encoding") || "")) {
+      headers.set("Content-Encoding", "gzip");
+      headers.delete("Content-Length");
+      headers.append("Vary", "Accept-Encoding");
+      body = body.pipeThrough(new CompressionStream("gzip"));
+    }
+    return new Response(body, { status: res.status, headers, encodeBody: "manual" });
   },
 };
+export default worker;

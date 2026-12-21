@@ -38,16 +38,21 @@ test("every page carries <meta name=\"robots\" content=\"noindex\">", () => {
   }
 });
 
-test("the CSP allows each inline script by hash, and no other inline script", () => {
-  const csp = read("out/_headers").match(/Content-Security-Policy: (.*)/)![1];
-  const scriptSrc = csp.split(";").find((d) => d.trim().startsWith("script-src"))!;
-  assert.doesNotMatch(scriptSrc, /unsafe-inline|unsafe-eval/);
-  for (const f of globSync("*.html", { cwd: new URL("out", root).pathname })) {
+test("the Worker's CSP hashes cover every inline script of each page; _headers has no 'unsafe-inline' for scripts", () => {
+  const headers = read("out/_headers");
+  for (const line of headers.split("\n")) assert.ok(line.length <= 2000, `_headers line of ${line.length} characters`);
+  const scriptSrc = headers.match(/Content-Security-Policy: .*?(script-src [^;]*)/)![1];
+  assert.equal(scriptSrc, "script-src 'self'");
+  const map = JSON.parse(read("cloudflare/csp-hashes.json"));
+  const files: [string, string][] = [...PAGES.map((p) => [p.path, p.path === "/" ? "index.html" : `${p.path.slice(1)}.html`] as [string, string]), ["404", "404.html"]];
+  assert.deepEqual(Object.keys(map).sort(), files.map(([k]) => k).sort());
+  for (const [key, f] of files) {
     for (const [, body] of read(`out/${f}`).matchAll(/<script(?![^>]*\ssrc=)[^>]*>([\s\S]*?)<\/script>/g)) {
       const hash = `'sha256-${createHash("sha256").update(body).digest("base64")}'`;
-      assert.ok(scriptSrc.includes(hash), `${f}: inline script not in the CSP`);
+      assert.ok(map[key].includes(hash), `${f}: inline script not in the CSP hashes for ${key}`);
     }
   }
+  assert.match(read("cloudflare/worker.js"), /script-src 'self' \$\{HASHES\[page\]/);
 });
 
 test("sitemap lists exactly the pages; robots points at it", () => {
