@@ -1,6 +1,7 @@
 // Keeps the pages list, the built site, the sitemap and the Worker's 404 behaviour in sync.
 // Run after `npm run build`. With LIVE_URL set (npm run check:live) it also checks the deployed site.
 import assert from "node:assert/strict";
+import { createHash } from "node:crypto";
 import { existsSync, globSync, readFileSync } from "node:fs";
 import test from "node:test";
 import { NOT_PAGES, PAGES, SITE } from "./pages.ts";
@@ -34,6 +35,18 @@ test("every page carries <meta name=\"robots\" content=\"noindex\">", () => {
   for (const p of paths) {
     const f = p === "/" ? "out/index.html" : `out${p}.html`;
     assert.match(read(f), /<meta name="robots" content="noindex"\/>/, f);
+  }
+});
+
+test("the CSP allows each inline script by hash, and no other inline script", () => {
+  const csp = read("out/_headers").match(/Content-Security-Policy: (.*)/)![1];
+  const scriptSrc = csp.split(";").find((d) => d.trim().startsWith("script-src"))!;
+  assert.doesNotMatch(scriptSrc, /unsafe-inline|unsafe-eval/);
+  for (const f of globSync("*.html", { cwd: new URL("out", root).pathname })) {
+    for (const [, body] of read(`out/${f}`).matchAll(/<script(?![^>]*\ssrc=)[^>]*>([\s\S]*?)<\/script>/g)) {
+      const hash = `'sha256-${createHash("sha256").update(body).digest("base64")}'`;
+      assert.ok(scriptSrc.includes(hash), `${f}: inline script not in the CSP`);
+    }
   }
 });
 
