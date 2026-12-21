@@ -75,3 +75,20 @@ for (const path of ["/", "/about", "/no-such-page"]) {
     await expect(page).toHaveScreenshot(`${path.slice(1) || "home"}.png`);
   });
 }
+
+test("in-app navigation between pages raises no CSP or console errors", async ({ page }) => {
+  const errors: string[] = [];
+  page.on("console", (m) => m.type() === "error" && errors.push(m.text()));
+  page.on("pageerror", (e) => errors.push(e.message));
+  await page.goto("/privacy");
+  await page.waitForLoadState("networkidle");
+  for (const [name, url] of [["About", /\/about$/], ["Privacy", /\/privacy$/]] as const) {
+    await page.getByRole("navigation", { name: "This project" }).getByRole("link", { name }).click();
+    await expect(page).toHaveURL(url);
+  }
+  await page.getByRole("link", { name: "Fermor", exact: true }).first().click();
+  await expect(page).toHaveURL(/\/$/);
+  await page.getByLabel("Monthly SIP").fill("50000");
+  await expect(page.locator("#grow")).toContainText("₹50,000");
+  expect(errors).toEqual([]);
+});
