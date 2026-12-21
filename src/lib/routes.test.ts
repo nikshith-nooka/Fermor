@@ -38,21 +38,25 @@ test("every page carries <meta name=\"robots\" content=\"noindex\">", () => {
   }
 });
 
-test("the Worker's CSP hashes cover every inline script of each page; _headers has no 'unsafe-inline' for scripts", () => {
+test("the Worker's CSP hashes cover every inline script and style of each page; _headers has no 'unsafe-inline'", () => {
   const headers = read("out/_headers");
   for (const line of headers.split("\n")) assert.ok(line.length <= 2000, `_headers line of ${line.length} characters`);
-  const scriptSrc = headers.match(/Content-Security-Policy: .*?(script-src [^;]*)/)![1];
-  assert.equal(scriptSrc, "script-src 'self'");
+  assert.equal(headers.match(/Content-Security-Policy: .*?(script-src [^;]*)/)![1], "script-src 'self'");
+  assert.equal(headers.match(/Content-Security-Policy: .*?(style-src [^;]*)/)![1], "style-src 'self'");
   const map = JSON.parse(read("cloudflare/csp-hashes.json"));
   const files: [string, string][] = [...PAGES.map((p) => [p.path, p.path === "/" ? "index.html" : `${p.path.slice(1)}.html`] as [string, string]), ["404", "404.html"]];
   assert.deepEqual(Object.keys(map).sort(), files.map(([k]) => k).sort());
   for (const [key, f] of files) {
-    for (const [, body] of read(`out/${f}`).matchAll(/<script(?![^>]*\ssrc=)[^>]*>([\s\S]*?)<\/script>/g)) {
-      const hash = `'sha256-${createHash("sha256").update(body).digest("base64")}'`;
-      assert.ok(map[key].includes(hash), `${f}: inline script not in the CSP hashes for ${key}`);
-    }
+    const html = read(`out/${f}`);
+    const sha = (s: string) => `'sha256-${createHash("sha256").update(s).digest("base64")}'`;
+    for (const [, body] of html.matchAll(/<script(?![^>]*\ssrc=)[^>]*>([\s\S]*?)<\/script>/g))
+      assert.ok(map[key].script.includes(sha(body)), `${f}: inline script not in the CSP hashes for ${key}`);
+    for (const [, body] of html.matchAll(/<style[^>]*>([\s\S]*?)<\/style>/g))
+      assert.ok(map[key].style.includes(sha(body)), `${f}: <style> not in the CSP hashes for ${key}`);
+    for (const [, value] of html.matchAll(/<[a-z][^>]*?\sstyle="([^"]*)"/g))
+      assert.ok(map[key].style.includes(sha(value)), `${f}: style="${value}" not in the CSP hashes for ${key}`);
   }
-  assert.match(read("cloudflare/worker.js"), /script-src 'self' \$\{HASHES\[page\]/);
+  assert.match(read("cloudflare/worker.js"), /script-src 'self' \$\{h\.script\}/);
 });
 
 test("sitemap lists exactly the pages; robots points at it", () => {

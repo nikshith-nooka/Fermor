@@ -2,7 +2,7 @@
 // Why a Worker at all: pages carry `Cache-Control: no-transform` so Cloudflare does not inject its Web Analytics
 // script (the zone has it on; the CSP would block it and log a console error). no-transform also stops Cloudflare
 // compressing the HTML, so the Worker gzips HTML itself.
-// It also allows each page's inline scripts by hash (cloudflare/csp-hashes.json, written by `npm run build`).
+// It also allows each page's inline scripts and styles by hash (cloudflare/csp-hashes.json, written by `npm run build`).
 import HASHES from "./csp-hashes.json";
 
 const worker = {
@@ -14,7 +14,11 @@ const worker = {
     const headers = new Headers(res.headers);
     const page = res.status === 404 ? "404" : new URL(request.url).pathname;
     const csp = headers.get("Content-Security-Policy") || "";
-    headers.set("Content-Security-Policy", csp.replace("script-src 'self'", `script-src 'self' ${HASHES[page] ?? HASHES["404"]}`));
+    const h = HASHES[page] ?? HASHES["404"];
+    headers.set(
+      "Content-Security-Policy",
+      csp.replace("script-src 'self'", `script-src 'self' ${h.script}`).replace("style-src 'self'", `style-src 'self' ${h.style}`),
+    );
     let body = res.body;
     if (html && body && /\bgzip\b/.test(request.headers.get("Accept-Encoding") || "")) {
       headers.set("Content-Encoding", "gzip");
